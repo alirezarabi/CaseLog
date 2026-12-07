@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Case Log">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121214" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Case Log</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f6,#0e0e10);--card:light-dark(#fff,#1b1b1f);--ink:light-dark(#141417,#ececef);--mute:light-dark(#6b6b74,#9a9aa3);--line:light-dark(#e3e3e8,#2c2c32);--acc:light-dark(#b3121f,#ff5a64);--accbg:light-dark(#fbe9ea,#3a1417);--ok:light-dark(#1d7a46,#53c98a);--warn:light-dark(#9a5b00,#f0b04a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left);overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+header h1{font-size:20px;margin:0;flex:1;font-weight:700;letter-spacing:-.01em}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button.ghost{background:none;border:0;color:var(--acc);padding:0 8px}
+button.danger{color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:12px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.card h2{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;width:100%;min-height:44px;padding:8px 10px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:0;padding:0 8px;font-size:15px}.seg button.on{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--accbg);color:var(--acc);border-radius:999px;padding:4px 4px 4px 12px;font-size:14px}
+.chip button{min-height:30px;border:0;background:none;color:inherit;padding:0 8px}
+.note{font-size:13px;color:var(--warn);margin:6px 0 0}
+.muted{color:var(--mute);font-size:13px}
+.code{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.code:first-child{border-top:0}
+.code input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+.code b{font-variant-numeric:tabular-nums;font-size:15px}
+.code .d{font-size:14px;line-height:1.3}
+.code .f{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap;text-align:right}
+.qty{display:flex;align-items:center;gap:4px;margin-top:4px}.qty button{min-height:32px;padding:0 10px}.qty span{min-width:20px;text-align:center;font-variant-numeric:tabular-nums}
+.total{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:10px;padding-top:10px}
+.total strong{font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.list .item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;min-height:0}
+.item .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.item .mrn{font-weight:700;font-variant-numeric:tabular-nums}
+.item .op{font-size:15px;margin-top:2px}
+.item .meta{font-size:13px;color:var(--mute);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+.badge{font-size:12px;border-radius:6px;padding:1px 7px;font-weight:600}
+.b-todo{background:var(--accbg);color:var(--acc)}.b-submitted{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}.b-paid{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:clamp(16px,5vw,22px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.stat span{font-size:12px;color:var(--mute)}
+.rec{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.recbtn{width:64px;height:64px;border-radius:50%;background:var(--acc);border:0;color:#fff;display:grid;place-items:center;padding:0}
+.recbtn.on{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--acc) 25%,transparent)}}
+.memo{padding:10px 0;border-top:1px solid var(--line)}
+.memo .mh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.memo audio{width:100%;height:40px;margin:4px 0}
+.memo textarea{min-height:90px;margin-top:6px}
+.memo .st{font-size:13px;color:var(--mute);margin-top:6px}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--acc);width:0}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acc);font-weight:600}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:20px}
+.dlg>div{background:var(--card);border-radius:14px;padding:18px;max-width:360px;width:100%}
+.dlg p{margin:0 0 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">Case Log</h1><span id="hbtn"></span></header>
+<main id="app"><p class="empty">Loading…</p></main>
+<div class="toast" id="toast"></div>
+<script src="codes.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+n.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric',year:'numeric'})};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2200)};
+const confirmDlg=(msg,yes='Delete')=>new Promise(r=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div><p>${esc(msg)}</p><div class="bar"><button data-n>Cancel</button><button class="pri" data-y>${esc(yes)}</button></div></div>`;document.body.append(d);d.onclick=e=>{if(e.target.closest('[data-y]')){d.remove();r(true)}else if(e.target.closest('[data-n]')||e.target===d){d.remove();r(false)}}});
+
+/* ---------- storage (IndexedDB, on this device only) ---------- */
+let db;
+const openDB=()=>new Promise((res,rej)=>{const q=indexedDB.open('caselog',1);q.onupgradeneeded=()=>{const d=q.result;d.createObjectStore('cases',{keyPath:'id'});const a=d.createObjectStore('audio',{keyPath:'id'});a.createIndex('caseId','caseId');d.createObjectStore('meta',{keyPath:'k'})};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=db.transaction(st,mode);const s=t.objectStore(st);let out;const r=fn(s);if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)});
+const all=st=>tx(st,'readonly',s=>s.getAll());
+const put=(st,v)=>tx(st,'readwrite',s=>s.put(v));
+const del=(st,k)=>tx(st,'readwrite',s=>s.delete(k));
+const getOne=(st,k)=>tx(st,'readonly',s=>s.get(k));
+const audioFor=id=>tx('audio','readonly',s=>s.index('caseId').getAll(id));
+
+let CASES=[],CODES=[],OPS=[],HIDDEN=new Set(),view='list',cur=null,filter={q:'',m:'',b:''};
+const codeMap=()=>Object.fromEntries(CODES.map(c=>[c.c,c]));
+
+async function loadMeta(){
+  const m=Object.fromEntries((await all('meta')).map(x=>[x.k,x.v]));
+  CODES=[...DEFAULT_CODES,...(m.customCodes||[])];
+  OPS=[...DEFAULT_OPS,...(m.customOps||[])];
+  HIDDEN=new Set(m.hidden||[]);
+  return m;
+}
+const saveMeta=(k,v)=>put('meta',{k,v});
+
+/* ---------- billing estimate ---------- */
+function estimate(codes){
+  const M=codeMap();let proc=0,visit=0,pct=0;
+  for(const x of codes||[]){const c=M[x.c];if(!c)continue;const q=x.q||1;if(c.k==='pct')pct+=c.f;else if(c.k==='visit')visit+=c.f*q;else proc+=c.f*q}
+  return{proc,visit,prem:proc*pct/100,total:proc+visit+proc*pct/100};
+}
+
+/* ---------- list view ---------- */
+function renderList(){
+  view='list';$('#ttl').textContent='Case Log';
+  $('#hbtn').innerHTML='<button class="ghost" id="gset" aria-label="Settings">Settings</button>';
+  const months=[...new Set(CASES.map(c=>(c.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  const q=filter.q.toLowerCase();
+  const rows=CASES.filter(c=>(!filter.m||(c.date||'').startsWith(filter.m))&&(!filter.b||c.billing===filter.b)&&(!q||[c.mrn,(c.ops||[]).join(' '),c.notes,(c.codes||[]).map(x=>x.c).join(' ')].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created-a.created));
+  const sum=rows.reduce((t,c)=>t+estimate(c.codes).total,0);
+  const todo=rows.filter(c=>c.billing!=='paid').length;
+  $('#app').innerHTML=`
+  <button class="pri" id="newc" style="width:100%;margin-top:4px">+ New case</button>
+  <div class="stats"><div class="stat"><b>${rows.length}</b><span>Cases shown</span></div><div class="stat"><b>${todo}</b><span>Not yet paid</span></div><div class="stat"><b>${money(Math.round(sum))}</b><span>Est. surgeon fees</span></div></div>
+  <input id="q" type="search" placeholder="Search MRN, operation, code, notes" value="${esc(filter.q)}" aria-label="Search">
+  <div class="row" style="margin-top:8px">
+    <select id="fm" aria-label="Month"><option value="">All months</option>${months.map(m=>`<option value="${m}" ${filter.m===m?'selected':''}>${new Date(m+'-02').toLocaleDateString('en-CA',{month:'long',year:'numeric'})}</option>`).join('')}</select>
+    <select id="fb" aria-label="Billing status"><option value="">Any billing status</option>${[['todo','To bill'],['submitted','Submitted'],['paid','Paid']].map(([v,l])=>`<option value="${v}" ${filter.b===v?'selected':''}>${l}</option>`).join('')}</select>
+  </div>
+  <div class="list">${rows.length?rows.map(c=>`<button class="item" data-id="${esc(c.id)}">
+    <div class="top"><span class="mrn">MRN ${esc(c.mrn||'—')}</span><span class="badge b-${esc(c.billing||'todo')}">${{todo:'To bill',submitted:'Submitted',paid:'Paid'}[c.billing||'todo']}</span></div>
+    <div class="op">${esc((c.ops||[]).join(' + ')||'No operation selected')}</div>
+    <div class="meta"><span>${esc(fmtDate(c.date))}</span><span>${esc((c.codes||[]).map(x=>x.c+(x.q>1?'×'+x.q:'')).join(', ')||'No codes')}</span>${c.nMemos?`<span>${c.nMemos} voice note${c.nMemos>1?'s':''}</span>`:''}</div>
+  </button>`).join(''):`<p class="empty">${CASES.length?'No cases match.':'No cases yet. Tap “New case” after your next operation.'}</p>`}</div>`;
+  $('#newc').onclick=()=>openCase();
+  $('#gset').onclick=renderSettings;
+  $('#q').oninput=e=>{filter.q=e.target.value;const p=e.target.selectionStart;renderList();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
+  $('#fm').onchange=e=>{filter.m=e.target.value;renderList()};
+  $('#fb').onchange=e=>{filter.b=e.target.value;renderList()};
+  document.querySelectorAll('.item').forEach(b=>b.onclick=()=>openCase(b.dataset.id));
+}
+
+/* ---------- case view ---------- */
+let saveT,showAll=false,codeQ='';
+function openCase(id){
+  cur=id?structuredClone(CASES.find(c=>c.id===id)):{id:uid(),date:today(),time:'',mrn:'',ops:[],codes:[],urgency:'elective',billing:'todo',notes:'',created:Date.now(),isNew:true};
+  showAll=false;codeQ='';renderCase();
+}
+function persist(now){
+  clearTimeout(saveT);
+  const go=async()=>{const c={...cur};delete c.isNew;c.updated=Date.now();await put('cases',c);const i=CASES.findIndex(x=>x.id===c.id);if(i<0)CASES.push(c);else CASES[i]={...CASES[i],...c};cur.isNew=false};
+  return now?go():(saveT=setTimeout(go,400),null);
+}
+function suggested(){
+  const s=new Set();const notes=[];
+  for(const n of cur.ops){const o=OPS.find(o=>o.n===n);if(o){o.s.forEach(x=>s.add(x));if(o.note)notes.push(o.note)}}
+  if(cur.urgency!=='elective'&&cur.time){const h=+cur.time.slice(0,2);const[y,m,d]=cur.date.split('-').map(Number);const wk=[0,6].includes(new Date(y,m-1,d).getDay());if(h<7)s.add('E410');else if(h>=17||wk)s.add('E409')}
+  if(cur.redo)s.add('E671');
+  return{s:[...s],notes};
+}
+function codeRow(c,checked,q){
+  const fee=c.k==='pct'?'+'+c.f+'%':money(c.f);
+  return `<div class="code"><input type="checkbox" data-c="${esc(c.c)}" ${checked?'checked':''} aria-label="${esc(c.c)}"><div><b>${esc(c.c)}</b> <span class="d">${esc(c.d)}</span>${checked&&(c.c==='E654'||c.k==='visit'||c.multi)?`<div class="qty"><button data-dec="${esc(c.c)}" aria-label="Fewer">−</button><span>${q||1}</span><button data-inc="${esc(c.c)}" aria-label="More">+</button></div>`:''}</div><span class="f">${fee}</span></div>`;
+}
+function renderCase(){
+  view='case';$('#ttl').textContent=cur.isNew?'New case':'Case';
+  $('#hbtn').innerHTML='<button class="ghost" id="done">Done</button>';
+  const M=codeMap(),sel=new Map(cur.codes.map(x=>[x.c,x.q||1]));const{s,notes}=suggested();
+  const sugg=s.filter(c=>M[c]&&!sel.has(c));
+  const e=estimate(cur.codes);
+  const groups=[...new Set(OPS.map(o=>o.g))];
+  const cq=codeQ.toLowerCase();
+  const pool=CODES.filter(c=>!sel.has(c.c)&&!sugg.includes(c.c)&&(cq?(c.c+' '+c.d).toLowerCase().includes(cq):!HIDDEN.has(c.c)));
+  const pg=[...new Set(pool.map(c=>c.g))];
+  $('#app').innerHTML=`
+  <div class="card"><h2>Patient and case</h2>
+    <label for="mrn">MRN</label><input id="mrn" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(cur.mrn)}" placeholder="Enter MRN">
+    <div class="row"><div><label for="date">Date</label><input id="date" type="date" value="${esc(cur.date)}"></div><div><label for="time">Start time</label><input id="time" type="time" value="${esc(cur.time)}"></div></div>
+    <label>Urgency</label><div class="seg" id="urg">${[['elective','Elective'],['urgent','Urgent'],['emergent','Emergent']].map(([v,l])=>`<button data-v="${v}" class="${cur.urgency===v?'on':''}">${l}</button>`).join('')}</div>
+    <label style="display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;margin-top:12px"><input type="checkbox" id="redo" ${cur.redo?'checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--acc)"> Redo sternotomy</label>
+  </div>
+  <div class="card"><h2>Operation</h2>
+    <select id="opsel" aria-label="Add operation"><option value="">Add an operation…</option>${groups.map(g=>`<optgroup label="${esc(g)}">${OPS.filter(o=>o.g===g&&!cur.ops.includes(o.n)).map(o=>`<option>${esc(o.n)}</option>`).join('')}</optgroup>`).join('')}<option value="__other">Other (type it)…</option></select>
+    <div class="chips">${cur.ops.map((o,i)=>`<span class="chip">${esc(o)}<button data-rmop="${i}" aria-label="Remove ${esc(o)}">✕</button></span>`).join('')}</div>
+    ${notes.map(n=>`<p class="note">${esc(n)}</p>`).join('')}
+    ${cur.ops.length>1&&cur.ops.filter(o=>/valve|AVR|Bentall|repair|replacement/i.test(o)).length>1?'<p class="note">Multivalve: the major valve is paid in full and each additional valve at 85%. The estimate below does not apply this.</p>':''}
+  </div>
+  <div class="card"><h2>Billing</h2>
+    <div class="seg" id="bst">${[['todo','To bill'],['submitted','Submitted'],['paid','Paid']].map(([v,l])=>`<button data-v="${v}" class="${cur.billing===v?'on':''}">${l}</button>`).join('')}</div>
+    ${cur.codes.length?`<div style="margin-top:10px">${cur.codes.map(x=>M[x.c]?codeRow(M[x.c],true,x.q):'').join('')}</div>`:'<p class="muted">No codes selected yet.</p>'}
+    ${sugg.length?`<p class="muted" style="margin:12px 0 0">Suggested for this operation</p>${sugg.map(c=>codeRow(M[c],false)).join('')}`:''}
+    <div class="total"><span class="muted">Estimated surgeon fee${e.prem?` (incl. ${money(e.prem)} premiums)`:''}</span><strong>${money(e.total)}</strong></div>
+    <details ${showAll||codeQ?'open':''} id="alld"><summary>All codes</summary>
+      <input id="cq" type="search" placeholder="Search code or description" value="${esc(codeQ)}" aria-label="Search codes">
+      ${pg.map(g=>`<p class="muted" style="margin:14px 0 0;font-weight:600">${esc(g)}</p>${pool.filter(c=>c.g===g).map(c=>codeRow(c,false)).join('')}`).join('')||'<p class="muted">No codes match.</p>'}
+    </details>
+    <p class="muted">Fees: ${esc(SOB_VERSION)}. Suggestions are a starting point. Check the payment rules before you submit.</p>
+  </div>
+  <div class="card"><h2>Private notes</h2>
+    <textarea id="notes" placeholder="Your own notes about the case. Kept only on this phone.">${esc(cur.notes)}</textarea>
+    <div class="rec" style="margin-top:12px"><button class="recbtn" id="recb" aria-label="Record voice note"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0zM11 18h2v3h-2z"/></svg></button><span id="recs" class="muted">Tap to record a voice note</span></div>
+    <div id="memos"></div>
+  </div>
+  <button class="danger" id="delc" style="width:100%">Delete case</button>`;
+  bindCase();loadMemos();
+}
+function bindCase(){
+  $('#done').onclick=async()=>{await stopRec();const empty=!cur.mrn&&!cur.ops.length&&!cur.codes.length&&!cur.notes&&!(await audioFor(cur.id)).length;if(empty){await del('cases',cur.id);CASES=CASES.filter(c=>c.id!==cur.id)}else await persist(true);await refreshCounts();renderList();scrollTo(0,0)};
+  $('#mrn').oninput=e=>{cur.mrn=e.target.value.trim();persist()};
+  $('#date').onchange=e=>{cur.date=e.target.value;persist();renderKeep()};
+  $('#time').onchange=e=>{cur.time=e.target.value;persist();renderKeep()};
+  $('#redo').onchange=e=>{cur.redo=e.target.checked;persist();renderKeep()};
+  $('#notes').oninput=e=>{cur.notes=e.target.value;persist()};
+  $('#urg').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur.urgency=b.dataset.v;persist();renderKeep()};
+  $('#bst').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur.billing=b.dataset.v;persist();renderKeep()};
+  $('#opsel').onchange=async e=>{let v=e.target.value;if(!v)return;if(v==='__other'){v=await ask('Operation name');if(!v){renderKeep();return}}if(!cur.ops.includes(v))cur.ops.push(v);persist();renderKeep()};
+  $('#alld').ontoggle=e=>{showAll=e.target.open};
+  $('#cq').oninput=e=>{codeQ=e.target.value;const p=e.target.selectionStart;renderKeep();const n=$('#cq');n.focus();n.setSelectionRange(p,p)};
+  $('#app').onclick=e=>{const t=e.target;
+    if(t.dataset.rmop!==undefined){cur.ops.splice(+t.dataset.rmop,1);persist();renderKeep()}
+    else if(t.matches('input[type=checkbox][data-c]')){const c=t.dataset.c;if(t.checked)cur.codes.push({c,q:1});else cur.codes=cur.codes.filter(x=>x.c!==c);persist();renderKeep()}
+    else if(t.dataset.inc||t.dataset.dec){const c=t.dataset.inc||t.dataset.dec;const x=cur.codes.find(x=>x.c===c);x.q=Math.max(1,(x.q||1)+(t.dataset.inc?1:-1));persist();renderKeep()}
+  };
+  $('#recb').onclick=toggleRec;
+  $('#delc').onclick=async()=>{if(!(await confirmDlg('Delete this case and its voice notes? This cannot be undone.')))return;await stopRec();for(const a of await audioFor(cur.id))await del('audio',a.id);await del('cases',cur.id);CASES=CASES.filter(c=>c.id!==cur.id);toast('Case deleted');renderList()};
+}
+function renderKeep(){const y=scrollY;renderCase();scrollTo(0,y)}
+const ask=(label)=>new Promise(r=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div><label for="askv">${esc(label)}</label><input id="askv"><div class="bar"><button data-n>Cancel</button><button class="pri" data-y>Add</button></div></div>`;document.body.append(d);const i=d.querySelector('input');i.focus();d.onclick=e=>{if(e.target.closest('[data-y]')){d.remove();r(i.value.trim())}else if(e.target.closest('[data-n]')||e.target===d){d.remove();r('')}}});
+
+/* ---------- voice notes ---------- */
+let rec=null,recStart=0,recTimer,stream;
+const urls=[];
+async function loadMemos(){
+  urls.splice(0).forEach(u=>URL.revokeObjectURL(u));
+  const list=(await audioFor(cur.id)).sort((a,b)=>a.created-b.created);
+  const el=$('#memos');if(!el)return;
+  el.innerHTML=list.map(a=>{const u=URL.createObjectURL(a.blob);urls.push(u);const busy=jobs[a.id];return `<div class="memo" data-memo="${esc(a.id)}"><div class="mh"><span class="muted">${new Date(a.created).toLocaleString('en-CA',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})} · ${Math.round(a.dur)} s</span><button class="ghost" data-rma="${esc(a.id)}" aria-label="Delete voice note">Delete</button></div><audio controls preload="metadata" src="${u}"></audio>
+    ${a.text!=null?`<textarea data-tx="${esc(a.id)}" aria-label="Transcript">${esc(a.text)}</textarea><div class="bar"><button data-addn="${esc(a.id)}">Add to notes</button><button class="ghost" data-trn="${esc(a.id)}" ${busy?'disabled':''}>Transcribe again</button></div>`:`<button data-trn="${esc(a.id)}" ${busy?'disabled':''}>Transcribe</button>`}
+    <div class="st" data-st="${esc(a.id)}">${busy?esc(busy.msg):''}</div>${busy&&busy.pct!=null?`<div class="prog"><i style="width:${busy.pct}%"></i></div>`:''}</div>`}).join('');
+  el.querySelectorAll('[data-rma]').forEach(b=>b.onclick=async e=>{e.stopPropagation();if(!(await confirmDlg('Delete this voice note and its transcript?')))return;await del('audio',b.dataset.rma);loadMemos()});
+  el.querySelectorAll('[data-trn]').forEach(b=>b.onclick=e=>{e.stopPropagation();transcribe(b.dataset.trn)});
+  el.querySelectorAll('[data-tx]').forEach(t=>t.oninput=()=>{clearTimeout(t._s);t._s=setTimeout(async()=>{const a=await getOne('audio',t.dataset.tx);if(a){a.text=t.value;await put('audio',a)}},400)});
+  el.querySelectorAll('[data-addn]').forEach(b=>b.onclick=e=>{e.stopPropagation();const t=el.querySelector(`[data-tx="${CSS.escape(b.dataset.addn)}"]`);const v=t.value.trim();if(!v)return;cur.notes=(cur.notes?cur.notes.replace(/\s+$/,'')+'\n\n':'')+v;$('#notes').value=cur.notes;persist();toast('Added to notes')});
+}
+async function toggleRec(){
+  if(rec){await stopRec();return}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast('Recording is not supported in this browser');return}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('Microphone access was not allowed');return}
+  const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
+  const chunks=[];rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});
+  rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  rec.onstop=async()=>{const dur=(Date.now()-recStart)/1000;const blob=new Blob(chunks,{type:rec?.mimeType||mime||'audio/mp4'});stream.getTracks().forEach(t=>t.stop());rec=null;
+    if(blob.size){await persist(true);await put('audio',{id:uid(),caseId:cur.id,blob,mime:blob.type,dur,created:Date.now()});toast('Voice note saved')}
+    if(view==='case'){$('#recb')?.classList.remove('on');const s=$('#recs');if(s)s.textContent='Tap to record a voice note';loadMemos()}
+    stopRec.done?.();};
+  rec.start(1000);recStart=Date.now();$('#recb').classList.add('on');
+  recTimer=setInterval(()=>{const s=$('#recs');if(s)s.textContent='Recording… '+Math.floor((Date.now()-recStart)/1000)+' s. Tap to stop.'},250);
+}
+function stopRec(){clearInterval(recTimer);if(!rec)return Promise.resolve();return new Promise(r=>{stopRec.done=()=>{stopRec.done=null;r()};rec.stop()})}
+
+/* ---------- on-device transcription ---------- */
+const MODELS={base:{id:'Xenova/whisper-base.en',mb:77,l:'More accurate (about 77 MB)'},tiny:{id:'Xenova/whisper-tiny.en',mb:41,l:'Faster (about 41 MB)'}};
+const jobs={};let worker=null;const pend={};
+async function getModelKey(){const m=await loadMetaRaw();return MODELS[m.asrModel]?m.asrModel:'base'}
+function getWorker(){
+  if(worker)return worker;
+  worker=new Worker('transcribe-worker.js',{type:'module'});
+  worker.onmessage=e=>{const m=e.data,p=pend[m.id];if(!p)return;if(m.type==='progress')p.onp(m);else{delete pend[m.id];m.type==='done'?p.res(m.text):p.rej(new Error(m.message))}};
+  worker.onerror=e=>{for(const k in pend){pend[k].rej(new Error(e.message||'The speech model could not start'));delete pend[k]}worker=null};
+  return worker;
+}
+async function toPCM(blob){
+  const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+  const dec=await ac.decodeAudioData(await blob.arrayBuffer());try{ac.close()}catch(e){}
+  const off=new OfflineAudioContext(1,Math.max(1,Math.ceil(dec.duration*16000)),16000);
+  const src=off.createBufferSource();src.buffer=dec;src.connect(off.destination);src.start();
+  return (await off.startRendering()).getChannelData(0).slice();
+}
+function setJob(id,msg,pct){jobs[id]={msg,pct};const st=document.querySelector(`[data-st="${CSS.escape(id)}"]`);if(!st)return;st.textContent=msg;let pr=st.nextElementSibling;if(pct!=null){if(!pr||!pr.classList.contains('prog')){pr=document.createElement('div');pr.className='prog';pr.innerHTML='<i></i>';st.after(pr)}pr.firstChild.style.width=pct+'%'}else if(pr&&pr.classList.contains('prog'))pr.remove()}
+async function transcribe(aid){
+  if(jobs[aid])return;
+  const key=await getModelKey(),M=MODELS[key];const meta=await loadMetaRaw();
+  if(!meta.asrReady?.[key]){
+    if(!(await confirmDlg(`The first time, the app downloads the speech model (${M.mb} MB) from Hugging Face, an open model library. Use Wi-Fi. Your recordings are never uploaded: transcription runs on this phone, and afterwards it works offline.`,'Download')))return;
+  }
+  const a=await getOne('audio',aid);if(!a)return;
+  jobs[aid]={msg:'Preparing audio…'};if(view==='case')loadMemos();
+  const files={};
+  try{
+    const pcm=await toPCM(a.blob);
+    setJob(aid,'Starting the speech model…');
+    const text=await new Promise((res,rej)=>{const id=uid();pend[id]={res,rej,onp:m=>{
+      if(m.stage==='download'){files[m.file]=[m.loaded||0,m.total||0];const L=Object.values(files).reduce((t,f)=>t+f[0],0),T=Object.values(files).reduce((t,f)=>t+f[1],0);setJob(aid,`Downloading speech model… ${(L/1048576).toFixed(0)} of about ${M.mb} MB`,T?Math.min(100,Math.round(L/(M.mb*1048576)*100)):null)}
+      else setJob(aid,`Transcribing on this phone… this can take about as long as the recording.`,null)}};
+      getWorker().postMessage({id,model:M.id,audio:pcm},[pcm.buffer])});
+    const fresh=await getOne('audio',aid);if(fresh){fresh.text=text||'(No speech detected)';fresh.asrModel=M.id;await put('audio',fresh)}
+    const m2=await loadMetaRaw();await saveMeta('asrReady',{...(m2.asrReady||{}),[key]:true});
+    delete jobs[aid];toast('Transcript ready');
+  }catch(err){delete jobs[aid];toast('Transcription failed: '+(err.message||err).toString().slice(0,80))}
+  if(view==='case')loadMemos();
+}
+
+/* ---------- settings ---------- */
+async function renderSettings(){
+  view='settings';$('#ttl').textContent='Settings';$('#hbtn').innerHTML='<button class="ghost" id="back">Back</button>';
+  let persisted=null,est=null;try{persisted=await navigator.storage?.persisted?.();est=await navigator.storage?.estimate?.()}catch(e){}
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const asrKey=await getModelKey();
+  $('#app').innerHTML=`
+  <div class="card"><h2>Where your data lives</h2>
+    <p style="margin:0">Cases and voice notes are stored only in this app on this device. Nothing is sent anywhere. ${standalone?'':'<br><b>Open this from your Home Screen icon.</b> Safari and the Home Screen app keep separate storage on iPhone.'}</p>
+    <p class="muted">${CASES.length} cases${est?` · ${(est.usage/1048576).toFixed(1)} MB used`:''} · Protected storage: ${persisted?'on':'not confirmed'}</p>
+    <p class="muted">Deleting the app from your Home Screen deletes its data. Make a backup regularly.</p>
+  </div>
+  <div class="card"><h2>Backup and export</h2>
+    <div class="bar"><button class="pri" id="bk">Back up everything</button><button id="csv">Export billing CSV</button><button id="imp">Restore a backup</button></div>
+    <input type="file" id="impf" accept=".json,application/json" hidden>
+    <p class="muted">A backup includes MRNs and voice notes. Save it somewhere secure, such as your iCloud Drive or Files, and not in email.</p>
+  </div>
+  <div class="card"><h2>Voice note transcription</h2>
+    <p style="margin:0">Transcripts are made on this phone. Recordings are never uploaded. The speech model is downloaded once and then works offline.</p>
+    <label for="asrm">Speech model</label><select id="asrm">${Object.entries(MODELS).map(([k,v])=>`<option value="${k}" ${k===asrKey?'selected':''}>${v.l}</option>`).join('')}</select>
+    <div class="bar"><button id="asrdel">Remove downloaded models</button></div>
+    <p class="muted">Medical terms and drug names may be misheard. Check transcripts before relying on them.</p>
+  </div>
+  <div class="card"><h2>Codes</h2>
+    <p class="muted" style="margin-top:0">Untick codes you never use to hide them from the “All codes” list. Search still finds them.</p>
+    <button id="addc">+ Add a custom code</button>
+    ${[...new Set(CODES.map(c=>c.g))].map(g=>`<details><summary>${esc(g)}</summary>${CODES.filter(c=>c.g===g).map(c=>`<div class="code"><input type="checkbox" data-hide="${esc(c.c)}" ${HIDDEN.has(c.c)?'':'checked'} aria-label="Show ${esc(c.c)}"><div><b>${esc(c.c)}</b> <span class="d">${esc(c.d)}</span></div><span class="f">${c.k==='pct'?'+'+c.f+'%':money(c.f)}${c.custom?` <button class="ghost" data-rmc="${esc(c.c)}">Remove</button>`:''}</span></div>`).join('')}</details>`).join('')}
+  </div>
+  <div class="card"><h2>Operations</h2>
+    <p class="muted" style="margin-top:0">Add your own operations to the list, with the codes to suggest.</p>
+    <button id="addo">+ Add an operation</button>
+    ${OPS.filter(o=>o.custom).map(o=>`<div class="code"><span></span><div><b>${esc(o.n)}</b> <span class="d">${esc(o.s.join(', '))}</span></div><button class="ghost" data-rmo="${esc(o.n)}">Remove</button></div>`).join('')}
+  </div>
+  <p class="muted">${esc(SOB_VERSION)}. Estimated fees are surgeon (A) fees and do not apply every payment rule.</p>`;
+  $('#back').onclick=renderList;
+  $('#bk').onclick=backup;$('#csv').onclick=exportCSV;
+  $('#imp').onclick=()=>$('#impf').click();$('#impf').onchange=e=>restore(e.target.files[0]);
+  document.querySelectorAll('[data-hide]').forEach(b=>b.onchange=async()=>{b.checked?HIDDEN.delete(b.dataset.hide):HIDDEN.add(b.dataset.hide);await saveMeta('hidden',[...HIDDEN])});
+  document.querySelectorAll('[data-rmc]').forEach(b=>b.onclick=async()=>{const m=await loadMetaRaw();await saveMeta('customCodes',(m.customCodes||[]).filter(c=>c.c!==b.dataset.rmc));await loadMeta();renderSettings()});
+  document.querySelectorAll('[data-rmo]').forEach(b=>b.onclick=async()=>{const m=await loadMetaRaw();await saveMeta('customOps',(m.customOps||[]).filter(o=>o.n!==b.dataset.rmo));await loadMeta();renderSettings()});
+  $('#asrm').onchange=e=>saveMeta('asrModel',e.target.value);
+  $('#asrdel').onclick=async()=>{if(!(await confirmDlg('Remove the downloaded speech models? Transcripts you already made are kept.','Remove')))return;try{await caches.delete('transformers-cache')}catch(e){}worker?.terminate();worker=null;await saveMeta('asrReady',{});toast('Speech models removed')};
+  $('#addc').onclick=addCodeDlg;$('#addo').onclick=addOpDlg;
+}
+const loadMetaRaw=async()=>Object.fromEntries((await all('meta')).map(x=>[x.k,x.v]));
+function formDlg(html,onOk){const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div>${html}<div class="bar"><button data-n>Cancel</button><button class="pri" data-y>Save</button></div></div>`;document.body.append(d);d.onclick=async e=>{if(e.target.closest('[data-y]')){if(await onOk(d)!==false)d.remove()}else if(e.target.closest('[data-n]')||e.target===d)d.remove()}}
+function addCodeDlg(){formDlg(`<label>Code</label><input id="nc" autocapitalize="characters" placeholder="e.g. R123"><label>Description</label><input id="nd"><div class="row"><div><label>Fee ($) or %</label><input id="nf" inputmode="decimal"></div><div><label>Type</label><select id="nk"><option value="proc">Procedure</option><option value="add">Add-on ($)</option><option value="pct">Premium (%)</option><option value="visit">Consult/visit</option></select></div></div>`,async d=>{
+  const c=d.querySelector('#nc').value.trim().toUpperCase(),desc=d.querySelector('#nd').value.trim(),f=parseFloat(d.querySelector('#nf').value),k=d.querySelector('#nk').value;
+  if(!c||!desc||isNaN(f)){toast('Fill in code, description and fee');return false}
+  const m=await loadMetaRaw();const list=(m.customCodes||[]).filter(x=>x.c!==c);list.push({c,d:desc,f,k,g:'My codes',custom:true});await saveMeta('customCodes',list);await loadMeta();renderSettings()})}
+function addOpDlg(){formDlg(`<label>Operation name</label><input id="on"><label>Codes to suggest (comma separated)</label><input id="os" autocapitalize="characters" placeholder="e.g. R732, E650">`,async d=>{
+  const n=d.querySelector('#on').value.trim(),s=d.querySelector('#os').value.toUpperCase().split(/[\s,]+/).filter(Boolean);
+  if(!n){toast('Give the operation a name');return false}
+  const m=await loadMetaRaw();const list=(m.customOps||[]).filter(o=>o.n!==n);list.push({g:'My operations',n,s,custom:true});await saveMeta('customOps',list);await loadMeta();renderSettings()})}
+
+const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});
+async function deliver(name,data,type){
+  const file=new File([data],name,{type});
+  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+async function backup(){
+  const cases=await all('cases'),audio=await all('audio'),meta=await all('meta');
+  const aud=[];for(const a of audio)aud.push({...a,blob:await b64(a.blob)});
+  await deliver(`caselog-backup-${today()}.json`,JSON.stringify({app:'caselog',v:1,at:new Date().toISOString(),cases,audio:aud,meta}),'application/json');
+}
+async function exportCSV(){
+  const M=codeMap();const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[['Date','Start','MRN','Operation(s)','Urgency','Codes','Estimated fee','Billing status'].map(q).join(',')];
+  for(const c of [...CASES].sort((a,b)=>(a.date||'').localeCompare(b.date||'')))lines.push([c.date,c.time,c.mrn,(c.ops||[]).join(' + '),c.urgency,(c.codes||[]).map(x=>x.c+(x.q>1?' x'+x.q:'')).join('; '),estimate(c.codes).total.toFixed(2),c.billing].map(q).join(','));
+  await deliver(`caselog-billing-${today()}.csv`,lines.join('\n'),'text/csv');
+}
+async function restore(file){
+  if(!file)return;let d;try{d=JSON.parse(await file.text())}catch(e){toast('That file is not a Case Log backup');return}
+  if(d.app!=='caselog'){toast('That file is not a Case Log backup');return}
+  if(!(await confirmDlg(`Restore ${d.cases.length} cases? Cases with the same ID will be replaced; others are kept.`,'Restore')))return;
+  for(const c of d.cases)await put('cases',c);
+  for(const a of d.audio||[]){const blob=await (await fetch(a.blob)).blob();await put('audio',{...a,blob})}
+  for(const m of d.meta||[])await put('meta',m);
+  await init();toast('Backup restored');
+}
+
+async function refreshCounts(){const au=await all('audio');const n={};au.forEach(a=>n[a.caseId]=(n[a.caseId]||0)+1);CASES.forEach(c=>c.nMemos=n[c.id]||0)}
+async function init(){
+  db=db||await openDB();await loadMeta();CASES=await all('cases');await refreshCounts();renderList();
+}
+init().catch(e=>{$('#app').innerHTML=`<p class="empty">Storage is not available here (${esc(e.message||e)}). Open the app from your Home Screen in Safari.</p>`});
+try{navigator.storage?.persist?.()}catch(e){}
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('pagehide',()=>{if(view==='case')persist(true)});
+}
+</script>
+</body>
+</html>
